@@ -2,9 +2,13 @@
 /**
  * Clase principal del plugin Falta Uno.
  *
- * Bootstrap del plugin. Por ahora registra los CPTs `canchas` y `reservas` vacíos
- * (sin meta boxes ni tabla custom). Los meta boxes (Día 3) y la tabla
- * `wp_falta_uno_slots` (Día 4) llegan en releases siguientes.
+ * Bootstrap del plugin: registra los CPTs `canchas` y `reservas`, inicializa
+ * los meta boxes nativos, conecta el filtro de archive por tipo, y en la
+ * activación da de alta los roles `jugador` y `dueno_cancha`.
+ *
+ * Lo que queda para más adelante: tabla `wp_falta_uno_slots` con `dbDelta()`
+ * (Día 4), FullCalendar + AJAX (Día 6), Google Maps + alta frontend (Día 7),
+ * login/registro custom (Día 8), flujo de reserva (Día 9), MercadoPago (Día 9+).
  *
  * @package FaltaUno
  */
@@ -35,10 +39,16 @@ class FU_Plugin {
 	}
 
 	/**
-	 * Constructor privado. Engancha los hooks de WordPress.
+	 * Constructor privado. Engancha los hooks de WordPress y delega en las
+	 * sub-clases que se cargan desde el archivo principal del plugin.
 	 */
 	private function __construct() {
 		add_action( 'init', array( $this, 'registrar_cpts' ) );
+
+		// Meta boxes y queries.
+		FU_Meta_Canchas::init();
+		FU_Meta_Reservas::init();
+		FU_Query::init();
 	}
 
 	/**
@@ -107,17 +117,25 @@ class FU_Plugin {
 	/**
 	 * Callback de activación del plugin.
 	 *
-	 * Registra los CPTs antes de flushear las rewrite rules para que el slug
-	 * `/canchas/` quede disponible inmediatamente.
+	 * 1. Registra los CPTs (necesario antes de flushear rewrite rules).
+	 * 2. Registra los roles `jugador` y `dueno_cancha` con sus capabilities y
+	 *    suma las capabilities al administrator.
+	 * 3. Flushea rewrite rules para que el slug `/canchas/` quede disponible
+	 *    inmediatamente.
 	 */
 	public static function activar() {
 		$instance = self::get_instance();
 		$instance->registrar_cpts();
+		FU_Roles::registrar();
 		flush_rewrite_rules();
 	}
 
 	/**
 	 * Callback de desactivación del plugin.
+	 *
+	 * No remueve los roles para no perder asignaciones de usuarios existentes.
+	 * Si en algún momento se necesita un cleanup completo, llamar a
+	 * `FU_Roles::limpiar()` desde acá.
 	 */
 	public static function desactivar() {
 		flush_rewrite_rules();
