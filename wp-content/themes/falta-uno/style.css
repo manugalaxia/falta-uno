@@ -1,0 +1,50 @@
+/*
+Theme Name: Falta Uno
+Theme URI: https://github.com/manugalaxia/falta-uno
+Author: Falta Uno
+Description: Tema custom para la plataforma Falta Uno (booking de canchas de fútbol). Bootstrap 5 utilities only, sin CSS propio salvo el override del color primario al verde de marca.
+Version: 0.1.0
+Text Domain: falta-uno
+Requires PHP: 8.0
+Requires at least: 6.0
+*/
+
+/* ============================================================
+   Override del primario de Bootstrap al verde Falta Uno (#00c850).
+   Única excepción al "cero CSS custom" del MAESTRO §2.7 / HISTORIAL §22.2,
+   junto con los ajustes mínimos previstos para FullCalendar y Google Maps.
+   ============================================================ */
+:root {
+	--bs-primary:     #00c850;
+	--bs-primary-rgb: 0, 200, 80;
+	--fu-primary-dark: #009940;
+}
+
+/* Hover/focus de botones primarios — alineado al verde más oscuro. */
+.btn-primary {
+	--bs-btn-bg:           #00c850;
+	--bs-btn-border-color: #00c850;
+	--bs-btn-hover-bg:           #009940;
+	--bs-btn-hover-border-color: #009940;
+	--bs-btn-active-bg:           #007a33;
+	--bs-btn-active-border-color: #007a33;
+	--bs-btn-color: #000;
+	--bs-btn-hover-color: #000;
+	--bs-btn-active-color: #000;
+}
+
+.btn-outline-primary {
+	--bs-btn-color:               #00c850;
+	--bs-btn-border-color:        #00c850;
+	--bs-btn-hover-bg:            #00c850;
+	--bs-btn-hover-border-color:  #00c850;
+	--bs-btn-hover-color:         #000;
+}
+
+/* Links del sitio: mismo verde para coherencia visual. */
+a {
+	color: #009940;
+}
+a:hover {
+	color: #007a33;
+}
